@@ -1,0 +1,1874 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deutsch Prüfung – Lernapp</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Sans+3:wght@300;400;600;700&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d2e;
+    --surface2: #242840;
+    --accent: #7c6af7;
+    --accent2: #f7c96a;
+    --accent3: #6af7c2;
+    --danger: #f76a6a;
+    --success: #6af7a0;
+    --text: #e8eaf6;
+    --muted: #8892b0;
+    --border: #2d3154;
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* NAV */
+  nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    flex-wrap: wrap;
+  }
+
+  .nav-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: var(--accent2);
+    padding: 14px 20px 14px 0;
+    border-right: 1px solid var(--border);
+    margin-right: 8px;
+    white-space: nowrap;
+  }
+
+  nav button {
+    background: none;
+    border: none;
+    color: var(--muted);
+    padding: 14px 14px;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: 'Source Sans 3', sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    transition: color 0.2s;
+    white-space: nowrap;
+    text-transform: uppercase;
+    position: relative;
+  }
+
+  nav button.active {
+    color: var(--accent2);
+  }
+
+  nav button.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 10px;
+    right: 10px;
+    height: 2px;
+    background: var(--accent2);
+    border-radius: 2px 2px 0 0;
+  }
+
+  nav button:hover { color: var(--text); }
+
+  /* MAIN */
+  main { max-width: 900px; margin: 0 auto; padding: 30px 20px; }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* HERO */
+  .hero {
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    color: var(--text);
+    line-height: 1.2;
+    margin-bottom: 12px;
+  }
+  .hero h1 span { color: var(--accent2); }
+  .hero p { color: var(--muted); margin-bottom: 32px; }
+
+  .module-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+  }
+
+  .module-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+  }
+  .module-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(124,106,247,0.15);
+  }
+  .module-card .icon { font-size: 2rem; margin-bottom: 12px; }
+  .module-card h3 { font-size: 1rem; color: var(--text); margin-bottom: 6px; }
+  .module-card p { font-size: 0.82rem; color: var(--muted); }
+  .module-card .badge {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 0.72rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: rgba(124,106,247,0.15);
+    color: var(--accent);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* CARDS VIEW */
+  .topic-selector {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
+  .topic-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 7px 16px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-family: 'Source Sans 3', sans-serif;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .topic-btn:hover, .topic-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+
+  .card-container {
+    perspective: 1200px;
+    margin: 0 auto 24px;
+    max-width: 640px;
+  }
+
+  .flashcard {
+    width: 100%;
+    min-height: 280px;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.4,0,0.2,1);
+    cursor: pointer;
+  }
+  .flashcard.flipped { transform: rotateY(180deg); }
+
+  .card-face {
+    position: absolute;
+    width: 100%;
+    min-height: 280px;
+    backface-visibility: hidden;
+    border-radius: var(--radius);
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+
+  .card-front {
+    background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+    border: 1px solid var(--border);
+  }
+  .card-back {
+    background: linear-gradient(135deg, var(--surface2) 0%, #1f2540 100%);
+    border: 1px solid var(--accent);
+    transform: rotateY(180deg);
+  }
+
+  .card-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 16px;
+    font-weight: 700;
+  }
+  .card-front .card-label { color: var(--accent); }
+  .card-back .card-label { color: var(--accent3); }
+
+  .card-text {
+    font-size: 1.15rem;
+    color: var(--text);
+    font-weight: 400;
+    line-height: 1.6;
+  }
+  .card-text strong { color: var(--accent2); }
+
+  .card-hint {
+    margin-top: 16px;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .card-nav {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 10px 22px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-family: 'Source Sans 3', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { background: #9a8bf9; }
+  .btn-success { background: var(--success); color: #0a2010; }
+  .btn-success:hover { opacity: 0.85; }
+  .btn-danger { background: var(--danger); color: white; }
+  .btn-danger:hover { opacity: 0.85; }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-gold { background: var(--accent2); color: #1a1000; }
+  .btn-gold:hover { opacity: 0.85; }
+
+  .progress-bar {
+    background: var(--surface2);
+    border-radius: 4px;
+    height: 6px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.4s;
+  }
+
+  .stats-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .stat-chip {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .stat-chip.known { background: rgba(106,247,160,0.15); color: var(--success); }
+  .stat-chip.unknown { background: rgba(247,106,106,0.15); color: var(--danger); }
+  .stat-chip.remaining { background: rgba(124,106,247,0.15); color: var(--accent); }
+
+  /* MC VIEW */
+  .mc-question-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+  .mc-badge {
+    font-size: 0.72rem;
+    color: var(--accent2);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .mc-question-text {
+    font-size: 1.05rem;
+    color: var(--text);
+    line-height: 1.6;
+    margin-bottom: 8px;
+  }
+  .mc-hint {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+
+  .mc-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .mc-option {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    cursor: pointer;
+    transition: all 0.18s;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .mc-option:hover:not(.locked) { border-color: var(--accent); background: rgba(124,106,247,0.08); }
+  .mc-option.selected { border-color: var(--accent); background: rgba(124,106,247,0.12); }
+  .mc-option.correct { border-color: var(--success); background: rgba(106,247,160,0.1); }
+  .mc-option.wrong { border-color: var(--danger); background: rgba(247,106,106,0.1); }
+  .mc-option.missed { border-color: var(--success); background: rgba(106,247,160,0.05); border-style: dashed; }
+
+  .option-letter {
+    min-width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .mc-option.selected .option-letter { background: var(--accent); border-color: var(--accent); color: white; }
+  .mc-option.correct .option-letter { background: var(--success); border-color: var(--success); color: #0a2010; }
+  .mc-option.wrong .option-letter { background: var(--danger); border-color: var(--danger); color: white; }
+
+  .option-text { font-size: 0.92rem; line-height: 1.5; padding-top: 3px; }
+
+  .mc-feedback {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 16px;
+    display: none;
+    border-left: 3px solid var(--accent);
+  }
+  .mc-feedback.show { display: block; }
+  .mc-feedback.ok { border-color: var(--success); }
+  .mc-feedback.fail { border-color: var(--danger); }
+  .mc-feedback-title { font-weight: 700; margin-bottom: 6px; font-size: 0.9rem; }
+  .mc-feedback.ok .mc-feedback-title { color: var(--success); }
+  .mc-feedback.fail .mc-feedback-title { color: var(--danger); }
+  .mc-feedback-text { font-size: 0.85rem; color: var(--muted); }
+
+  /* HANDWRITING VIEW */
+  .writing-area {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+
+  .writing-prompt {
+    font-size: 1.05rem;
+    color: var(--accent2);
+    font-weight: 700;
+    margin-bottom: 20px;
+  }
+
+  .basisschrift-guide {
+    margin-bottom: 24px;
+    background: rgba(124,106,247,0.05);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+  }
+  .basisschrift-guide h4 { color: var(--accent); margin-bottom: 12px; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .letter-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .letter-tile {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 1.4rem;
+    color: var(--text);
+    min-width: 44px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+  }
+  .letter-tile:hover { border-color: var(--accent); background: rgba(124,106,247,0.1); }
+  .letter-tile .rule {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #23263a;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    white-space: nowrap;
+    z-index: 20;
+    pointer-events: none;
+    min-width: 180px;
+  }
+  .letter-tile:hover .rule { display: block; }
+
+  .canvas-wrapper {
+    background: #fff;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 16px;
+    position: relative;
+  }
+  canvas#writingCanvas {
+    display: block;
+    touch-action: none;
+    cursor: crosshair;
+    width: 100%;
+  }
+
+  .writing-toolbar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .linientyp-selector {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .linien-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-family: 'Source Sans 3', sans-serif;
+    font-weight: 600;
+  }
+  .linien-btn.active { background: var(--accent); border-color: var(--accent); color: white; }
+
+  .criteria-box {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 18px;
+    margin-top: 16px;
+  }
+  .criteria-box h4 { color: var(--accent); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; }
+  .criteria-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 0.85rem;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .criteria-item input[type=checkbox] { margin-top: 3px; accent-color: var(--accent); width: 15px; height: 15px; flex-shrink: 0; }
+  .criteria-item.checked { color: var(--success); text-decoration: line-through; opacity: 0.6; }
+
+  /* OVERVIEW / GLOSSARY */
+  .topic-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .topic-header {
+    padding: 16px 20px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--surface);
+    transition: background 0.15s;
+  }
+  .topic-header:hover { background: var(--surface2); }
+  .topic-header h3 { font-size: 0.95rem; color: var(--text); }
+  .topic-header span { color: var(--muted); font-size: 1.2rem; transition: transform 0.2s; }
+  .topic-header.open span { transform: rotate(180deg); }
+  .topic-body {
+    display: none;
+    padding: 0 20px 20px;
+    border-top: 1px solid var(--border);
+  }
+  .topic-body.open { display: block; }
+  .topic-body p { font-size: 0.88rem; color: var(--muted); margin-top: 14px; line-height: 1.7; }
+  .topic-body .key-term {
+    display: flex;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.88rem;
+  }
+  .topic-body .key-term:last-child { border-bottom: none; }
+  .term-name { color: var(--accent2); font-weight: 700; min-width: 160px; flex-shrink: 0; }
+  .term-def { color: var(--muted); }
+
+  /* SCORE */
+  .score-display {
+    text-align: center;
+    padding: 32px;
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+  .score-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 3.5rem;
+    color: var(--accent2);
+    display: block;
+  }
+  .score-label { color: var(--muted); font-size: 0.9rem; }
+
+  /* FILTER BADGES */
+  .filter-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  /* ALERT BOXES */
+  .alert {
+    padding: 14px 18px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    margin-bottom: 16px;
+  }
+  .alert-warning { background: rgba(247,201,106,0.1); border: 1px solid rgba(247,201,106,0.3); color: var(--accent2); }
+  .alert-info { background: rgba(124,106,247,0.1); border: 1px solid rgba(124,106,247,0.3); color: var(--accent); }
+
+  h2.section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+  p.section-sub { color: var(--muted); margin-bottom: 20px; font-size: 0.9rem; }
+
+  .counter-text { color: var(--muted); font-size: 0.85rem; text-align: center; margin-bottom: 12px; }
+
+  /* Result summary */
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 20px 0;
+  }
+  .result-box {
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+  .result-box.ok { background: rgba(106,247,160,0.1); border: 1px solid rgba(106,247,160,0.25); }
+  .result-box.fail { background: rgba(247,106,106,0.1); border: 1px solid rgba(247,106,106,0.25); }
+  .result-box.total { background: var(--surface2); border: 1px solid var(--border); }
+  .result-box .n { font-family: 'Playfair Display', serif; font-size: 2rem; }
+  .result-box.ok .n { color: var(--success); }
+  .result-box.fail .n { color: var(--danger); }
+  .result-box.total .n { color: var(--accent2); }
+  .result-box p { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-title">📚 Deutsch Prüfung</div>
+  <button class="active" onclick="showView('home')">Start</button>
+  <button onclick="showView('cards')">Karteikarten</button>
+  <button onclick="showView('mc')">Multiple Choice</button>
+  <button onclick="showView('writing')">Basisschrift</button>
+  <button onclick="showView('glossary')">Übersicht</button>
+</nav>
+
+<main>
+
+<!-- HOME -->
+<div class="view active" id="view-home">
+  <div class="hero">
+    <h1>Deine <span>Lernapp</span><br>für die Deutschprüfung</h1>
+    <p>Schriftspracherwerb · Lesen · Schreiben · Handschrift · Sprachreflexion</p>
+  </div>
+  <div class="module-grid">
+    <div class="module-card" onclick="showView('cards')">
+      <div class="icon">🃏</div>
+      <h3>Karteikarten</h3>
+      <p>Lerne Begriffe & Konzepte – richtig sortiert, falsch wiederholt</p>
+      <div class="badge">Smart Sorting</div>
+    </div>
+    <div class="module-card" onclick="showView('mc')">
+      <div class="icon">✅</div>
+      <h3>Multiple Choice</h3>
+      <p>1–5 Antworten können richtig sein – prüfungsechtes Format</p>
+      <div class="badge">Prüfungsformat</div>
+    </div>
+    <div class="module-card" onclick="showView('writing')">
+      <div class="icon">✍️</div>
+      <h3>Basisschrift Üben</h3>
+      <p>Schreibe Buchstaben & Wörter in der Deutschschweizer Basisschrift</p>
+      <div class="badge">Mit Canvas</div>
+    </div>
+    <div class="module-card" onclick="showView('glossary')">
+      <div class="icon">📖</div>
+      <h3>Prüfungsübersicht</h3>
+      <p>Alle Schlüsselbegriffe, Fallen & MC-Tipps auf einen Blick</p>
+      <div class="badge">Alle Themen</div>
+    </div>
+  </div>
+  <div class="alert alert-warning" style="margin-top:24px">
+    ⚠️ <strong>Prüfungsformat:</strong> Multiple Choice – 1 bis 5 Antworten können richtig sein. Jede Antwort zählt einzeln!
+  </div>
+  <div class="alert alert-info">
+    💡 <strong>Tipp:</strong> Starte mit den Karteikarten, dann übe mit Multiple Choice. Vor der Prüfung: Basisschrift-Kriterien durchgehen.
+  </div>
+</div>
+
+<!-- CARDS -->
+<div class="view" id="view-cards">
+  <h2 class="section-title">Karteikarten</h2>
+  <p class="section-sub">Klicke auf die Karte zum Umdrehen. Sortiere sie dann in «gewusst» oder «nochmal».</p>
+
+  <div class="topic-selector" id="cardTopicSelector"></div>
+
+  <div class="stats-row">
+    <div class="stat-chip known">✓ Gewusst: <span id="statKnown">0</span></div>
+    <div class="stat-chip unknown">✗ Nochmal: <span id="statUnknown">0</span></div>
+    <div class="stat-chip remaining">○ Offen: <span id="statRemaining">0</span></div>
+  </div>
+
+  <div class="progress-bar"><div class="progress-fill" id="cardProgress" style="width:0%"></div></div>
+  <div class="counter-text" id="cardCounter">Karte 1 von 0</div>
+
+  <div class="card-container">
+    <div class="flashcard" id="flashcard" onclick="flipCard()">
+      <div class="card-face card-front">
+        <div class="card-label">Begriff / Frage</div>
+        <div class="card-text" id="cardFront">Wähle ein Thema oben aus</div>
+        <div class="card-hint">Klicke zum Umdrehen</div>
+      </div>
+      <div class="card-face card-back">
+        <div class="card-label">Antwort / Erklärung</div>
+        <div class="card-text" id="cardBack">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-nav">
+    <button class="btn btn-danger" onclick="rateCard(false)">✗ Nochmal</button>
+    <button class="btn btn-outline" onclick="prevCard()">← Zurück</button>
+    <button class="btn btn-outline" onclick="nextCard()">Weiter →</button>
+    <button class="btn btn-success" onclick="rateCard(true)">✓ Gewusst</button>
+  </div>
+
+  <div style="text-align:center; margin-top:16px; display:flex; gap:10px; justify-content:center;">
+    <button class="btn btn-outline" onclick="resetCards()">↺ Alle zurücksetzen</button>
+    <button class="btn btn-outline" onclick="showOnlyUnknown()">⚡ Nur Nochmal</button>
+  </div>
+</div>
+
+<!-- MC -->
+<div class="view" id="view-mc">
+  <h2 class="section-title">Multiple Choice</h2>
+  <p class="section-sub">1 bis 5 Antworten können richtig sein. Wähle alle richtigen aus, dann klicke «Auswerten».</p>
+
+  <div class="topic-selector" id="mcTopicSelector"></div>
+
+  <div class="stats-row">
+    <div class="stat-chip known">✓ Richtig: <span id="mcCorrect">0</span></div>
+    <div class="stat-chip unknown">✗ Falsch: <span id="mcWrong">0</span></div>
+    <div class="stat-chip remaining">○ Fragen: <span id="mcTotal">0</span></div>
+  </div>
+
+  <div class="progress-bar"><div class="progress-fill" id="mcProgress" style="width:0%"></div></div>
+  <div class="counter-text" id="mcCounter">Frage 1 von 0</div>
+
+  <div class="mc-question-box">
+    <div class="mc-badge">PRÜFUNGSFRAGE</div>
+    <div class="mc-question-text" id="mcQuestionText">Wähle ein Thema oben aus</div>
+    <div class="mc-hint">💡 Mehrere Antworten können richtig sein (1–5)</div>
+  </div>
+
+  <div class="mc-options" id="mcOptions"></div>
+
+  <div class="mc-feedback" id="mcFeedback">
+    <div class="mc-feedback-title" id="mcFeedbackTitle"></div>
+    <div class="mc-feedback-text" id="mcFeedbackText"></div>
+  </div>
+
+  <div style="display:flex; gap:10px; flex-wrap:wrap;">
+    <button class="btn btn-primary" id="mcCheckBtn" onclick="checkMC()">Auswerten</button>
+    <button class="btn btn-outline" id="mcNextBtn" onclick="nextMC()" style="display:none">Nächste Frage →</button>
+    <button class="btn btn-outline" onclick="resetMC()">↺ Neustart</button>
+  </div>
+</div>
+
+<!-- WRITING -->
+<div class="view" id="view-writing">
+  <h2 class="section-title">Basisschrift Üben</h2>
+  <p class="section-sub">Schreibe die Deutschschweizer Basisschrift – unverbunden oder teilverbunden.</p>
+
+  <div class="writing-area">
+    <div class="writing-prompt" id="writingPrompt">Wähle eine Übung:</div>
+
+    <div class="filter-row">
+      <button class="topic-btn active" onclick="setWritingMode('free')">Freies Schreiben</button>
+      <button class="topic-btn" onclick="setWritingMode('letters')">Buchstaben</button>
+      <button class="topic-btn" onclick="setWritingMode('words')">Wörter</button>
+      <button class="topic-btn" onclick="setWritingMode('sentences')">Sätze</button>
+    </div>
+
+    <div id="writingExerciseBox">
+      <div class="linientyp-selector">
+        <button class="linien-btn active" onclick="setLineType('dreigassen')">3-Gassen (1./2. Kl.)</button>
+        <button class="linien-btn" onclick="setLineType('zweigassen')">2-Gassen (3./4. Kl.)</button>
+        <button class="linien-btn" onclick="setLineType('eingassen')">1-Gasse (5./6. Kl.)</button>
+        <button class="linien-btn" onclick="setLineType('none')">Leer</button>
+      </div>
+
+      <div id="letterPickerBox" style="display:none">
+        <div class="basisschrift-guide">
+          <h4>Basisschrift – Verbindungsregeln</h4>
+          <p style="font-size:0.82rem; color:var(--muted); margin-bottom:12px">
+            ✅ Verbindbar (enden auf Grundlinie): a, d, h, i, l, m, n, u, ä, ü und c, e (t, k)<br>
+            ❌ KEINE Verbindung (Dreh-Deckstrich): a, c, d, g, o, q, s
+          </p>
+          <div class="letter-grid" id="letterGrid"></div>
+        </div>
+      </div>
+
+      <div id="wordPracticeBox" style="display:none">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px">
+          <button class="btn btn-outline" onclick="nextWritingWord()">Nächstes Wort →</button>
+        </div>
+        <div style="font-size:1.5rem; color:var(--accent2); text-align:center; padding:12px 0; margin-bottom:8px; letter-spacing:2px" id="wordToWrite">—</div>
+        <div style="font-size:0.8rem; color:var(--muted); text-align:center; margin-bottom:12px">Schreibe dieses Wort nach</div>
+      </div>
+
+      <div id="sentencePracticeBox" style="display:none">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px">
+          <button class="btn btn-outline" onclick="nextWritingSentence()">Nächster Satz →</button>
+        </div>
+        <div style="font-size:1rem; color:var(--accent2); text-align:center; padding:12px; margin-bottom:8px; border:1px solid var(--border); border-radius:8px; line-height:1.8" id="sentenceToWrite">—</div>
+        <div style="font-size:0.8rem; color:var(--muted); text-align:center; margin-bottom:12px">Schreibe diesen Satz nach</div>
+      </div>
+
+      <div class="canvas-wrapper">
+        <canvas id="writingCanvas" height="220"></canvas>
+      </div>
+
+      <div class="writing-toolbar">
+        <button class="btn btn-outline" onclick="clearCanvas()">🗑 Löschen</button>
+        <button class="btn btn-outline" onclick="undoCanvas()">↩ Rückgängig</button>
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;color:var(--muted)">
+          Stiftstärke:
+          <input type="range" id="penSize" min="1" max="8" value="3" style="width:80px">
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;color:var(--muted)">
+          Farbe:
+          <input type="color" id="penColor" value="#3b3aff" style="width:36px;height:28px;border:none;background:none;cursor:pointer">
+        </label>
+      </div>
+    </div>
+
+    <div class="criteria-box">
+      <h4>Beurteilungskriterien Schriftprobe</h4>
+      <label class="criteria-item" id="crit1">
+        <input type="checkbox" onchange="toggleCrit(this)">
+        <span>1. Buchstaben sind einzeln lesbar geformt (richtformengetreu)</span>
+      </label>
+      <label class="criteria-item" id="crit2">
+        <input type="checkbox" onchange="toggleCrit(this)">
+        <span>2. Gleichmässige Ausrichtung (Schrift liegt auf der Grundlinie)</span>
+      </label>
+      <label class="criteria-item" id="crit3">
+        <input type="checkbox" onchange="toggleCrit(this)">
+        <span>3. Angemessene, einheitliche Buchstabengrösse</span>
+      </label>
+      <label class="criteria-item" id="crit4">
+        <input type="checkbox" onchange="toggleCrit(this)">
+        <span>4. Regelmässige Wortabstände (ca. 1 Fingerbreite)</span>
+      </label>
+      <div style="margin-top:10px;font-size:0.8rem;color:var(--muted)">⚡ Automatisierung ist wichtiger als Perfektion! (Hurschler Lichtsteiner, 2023)</div>
+    </div>
+  </div>
+</div>
+
+<!-- GLOSSARY -->
+<div class="view" id="view-glossary">
+  <h2 class="section-title">Prüfungsübersicht</h2>
+  <p class="section-sub">Alle Schlüsselbegriffe, typische MC-Fallen und Kernaussagen.</p>
+  <div id="glossaryContent"></div>
+</div>
+
+</main>
+
+<script>
+// ===================== DATA =====================
+
+const TOPICS = {
+  'Lesen': {
+    icon: '📖',
+    cards: [
+      { q: 'Definition Lesekompetenz (PISA/OECD 2019)', a: 'Fähigkeit, relevante Informationen aus Texten zu lokalisieren, Texte zu verstehen, zu bewerten und über sie zu reflektieren, um eigene Ziele zu erreichen, Wissen zu entwickeln und an der Gesellschaft teilzuhaben.' },
+      { q: 'Was sind die drei Texttypen (PISA)?', a: '1. Kontinuierliche Texte (Fliesstext)\n2. Diskontinuierliche Texte (Tabellen, Diagramme)\n3. Multimediale Texte (Text-Bild, digital)' },
+      { q: 'Was bedeutet "Schlüsselkompetenz" beim Lesen?', a: 'Grundlage für Alltagstätigkeiten; gewährt Zugang zu weiteren Tätigkeiten und Kompetenzen, die darauf aufbauen (z.B. Fahrplan lesen, Medikamente dosieren, Verträge lesen).' },
+      { q: 'Was misst PISA? Wann und wer?', a: 'Lesekompetenz, Mathematik, Naturwissenschaften bei 15-Jährigen (international). Repräsentativstichprobe.' },
+      { q: 'PISA 2022 – Schweiz: Anteil leistungsschwacher SuS (unter Niveau 2)?', a: '25% der 15-jährigen Schweizer SuS. (Stieg von 20% in 2015 auf 25% in 2022)' },
+      { q: 'Was ist PIAAC und was ist der wichtige Befund für die Schweiz?', a: 'Erwachsenenstudie (16–65 Jahre). Befund: 21% der ständigen Schweizer Wohnbevölkerung unter Kompetenzniveau 2. Wer mit 15 Jahren Niveau 2 nicht erreicht, erreicht es kaum noch.' },
+      { q: 'ACHTUNG: Welche Zahl gehört zu PIAAC, welche zu PISA?', a: '21% = PIAAC (Erwachsene 16–65 Jahre)\n25% = PISA 2022 (15-Jährige)\nNICHT verwechseln!' },
+      { q: 'Welche drei Ebenen hat das Mehrebenenmodell (Rosebrock/Nix 2012)?', a: '1. Prozessebene (kognitiv)\n2. Subjektebene (psychologisch-emotional)\n3. Soziale Ebene (Umgebungsfaktoren)\n→ Alle laufen PARALLEL ab, NICHT nacheinander!' },
+      { q: 'Hierarchieniedere (basale) Leseprozesse – was gehört dazu?', a: 'Buchstaben- und Wortidentifikation, Syntaktisch-semantische Repräsentationen, Lokale Kohärenzbildung. → Sind AUTOMATISIERT, nicht bewusst zugänglich.' },
+      { q: 'Hierarchiehohe Leseprozesse – was gehört dazu?', a: 'Globale Kohärenzbildung, Integration von Vorwissen, Superstrukturen erkennen, Rhetorische Strategien erkennen. → Sind BEWUSST zugänglich.' },
+      { q: 'Was beschreibt die Subjektebene im Mehrebenenmodell?', a: 'Psychologisch-emotionale Faktoren: habituelle Lesemotivation, persönliche Interessen, Leseselbstkonzept, Weltwissen/Sprachwissen.' },
+      { q: 'Was beschreibt die Soziale Ebene im Mehrebenenmodell?', a: 'Lesesozialisation in Familie und Schule, Anschlusskommunikation, Zugang zu Texten und Medien.' },
+      { q: 'Direkter Weg der Worterkennung (Zwei-Wege-Modell)', a: 'Lexikalischer Weg: Wort wird auf einen Blick als Ganzwort erkannt (Sichtwortschatz) → nur bei BEKANNTEN Wörtern möglich.' },
+      { q: 'Indirekter Weg der Worterkennung (Zwei-Wege-Modell)', a: 'Sublexikalischer Weg: Buchstabe für Buchstabe; GPK-Regeln anwenden; Lautfolgen synthetisieren → für unbekannte Wörter; Kinder beginnen hier.' },
+      { q: 'Richtig oder falsch: Lesemotivation führt zu Lesekompetenz?', a: 'FALSCH! Richtig ist: Lesekompetenz → Lesemotivation. Erst wenn Kinder gut lesen können, macht ihnen Lesen Spass. Lesekompetenz (Können!) muss zuerst gefördert werden!' },
+      { q: 'Welchen Effekt hat Antolin auf die Lesemotivation?', a: 'NEGATIVEN Effekt! Mehrheitlich Punkte für Detailfragen (nicht Textverstehen), zielen auf lokales Verstehen ab, für schwächere SuS frustrierend. (Meier 2020 / Nickel 2021)' },
+      { q: 'Was ist der Engelskreis des Lesens?', a: 'Gute Lesekompetenz → Lesen macht Spass → viel lesen → noch besser werden → noch mehr Spass → …' },
+      { q: 'Was ist der Teufelskreis des Lesens?', a: 'Schwache Lesekompetenz → Lesen frustriert → wenig lesen → keine Verbesserung → noch schwächer → …' },
+      { q: 'Definition Leseflüssigkeit (Gold 2018) – 4 Aspekte', a: '1. Fehlerfrei (mind. 95% korrekte Wörter)\n2. Automatisiert (lexikalischer/direkter Weg)\n3. Angemessene Geschwindigkeit (Ende 4. Kl.: ca. 100 RWM)\n4. Prosodie (sinnvolle Betonung)' },
+      { q: 'Was bedeutet "Brückenfunktion" der Leseflüssigkeit?', a: 'Leseflüssigkeit ist die Brücke zwischen basalen Prozessen (Dekodieren) und Textverstehen. Wer flüssig liest, entlastet das Arbeitsgedächtnis → kognitive Ressourcen frei für Textverstehen.' },
+      { q: 'Formel für RWM-Berechnung', a: 'RWM = Gesamtgelesene Wörter pro Minute − Falsch gelesene Wörter\nRichtwert Ende Klasse 4: ca. 100 RWM' },
+      { q: 'Drei Lese-Niveaus (Gold 2018)', a: 'Unabhängigkeitsniveau: mind. 97% korrekt (freies Lesen)\nInstruktionsniveau: 90–96% korrekt (gelenkter Unterricht)\nFrustrationsniveau: unter 90% → MUSS VERMIEDEN WERDEN!' },
+      { q: 'Unterschied Lautleseverfahren vs. Vielleseverfahren', a: 'Lautleseverfahren: selber Text wiederholt laut/halblaut, zu zweit, Fokus basale Prozesse, empirisch gut belegt.\nVielleseverfahren: möglichst viel und selbstständig lesen, Fokus Lesemotivation/Subjektebene.' },
+      { q: 'Ablauf Lautlesetandem – wer ist Trainer, wer Sportler?', a: 'Trainer:in = stärker, Sportler:in = schwächer. Synchron lesen → Fehler → 4 Sek. Selbstkorrektur → sonst Korrektur durch Trainer → Lob. 3–5 Durchgänge, dann Rollenwechsel.' },
+      { q: 'Wie werden Tandems nach Rosebrock-Rangliste zusammengestellt?', a: 'Klasse in Rangliste, in zwei Hälften teilen. Obere Hälfte = Trainer. Rangliste "zusammenklappen": Platz 1 mit Platz 11 (bei 20 SuS) → gleicher Abstand in allen Tandems.' },
+      { q: 'Drei Ebenen des Textverstehens nach Kintsch (1998)', a: '1. Textoberfläche: das wörtlich Gelesene (nur Ausgangspunkt)\n2. Textbasis: sinngemässe Repräsentation (Mikro+Makrostruktur, inkl. globale Kohärenz!)\n3. Situationsmodell: mentales Modell mit Vorwissen, Schemata, Inferenzen → Ziel!' },
+      { q: 'Wozu gehört globale Kohärenz – Textbasis oder Situationsmodell?', a: 'Globale Kohärenz gehört zur TEXTBASIS, NICHT zum Situationsmodell! Häufige Prüfungsfalle!' },
+      { q: 'Was sind Inferenzen?', a: 'Schlussfolgerungen über den Text hinaus; Ergänzungen auf Basis von Vorwissen – "Lesen zwischen den Zeilen".' },
+      { q: 'Was sind Schemata/Frames vs. Skripts?', a: 'Schemata/Frames: gesammeltes thematisches Weltwissen.\nSkripts: Wissen über konkrete Handlungsabfolgen (z.B. Restaurantbesuch).' },
+      { q: 'Vier Leseschritte (Sprachstarken / Lindauer & Senn 2022)', a: '1. Vorverständnis (Überfliegen, Vorwissen)\n2. Zum Nachschauen (Ganz lesen, markieren)\n3. Zum Verstehen (Infos verknüpfen, Schlussfolgerungen)\n4. Zum Nachdenken (Beurteilen, Stellung nehmen)' },
+      { q: 'Wann findet Inhaltserfassung statt – vor, während oder nach dem Lesen?', a: 'WÄHREND des Lesens. (Inhaltserweiterung = NACH dem Lesen. Vorentlastung = VOR dem Lesen.)' },
+      { q: 'Was sind kognitive vs. metakognitive Lesestrategien?', a: 'Kognitiv: Prozesse, die Leseverstehen durch aktive Auseinandersetzung fördern (z.B. unterstreichen, Zusammenfassen).\nMetakognitiv: Planen, Überwachen, Regulieren – Entwicklung ca. 8–10 Jahre.' },
+    ]
+  },
+  'Schreiben': {
+    icon: '✍️',
+    cards: [
+      { q: 'Unterschied hierarchiehohe vs. hierarchieniedrige Schreibprozesse', a: 'Hierarchiehoch (Vertexten): Planen, Formulieren, Überarbeiten.\nHierarchieniedrig (Verschriften): Handschrift/Tastatur, Rechtschreibung, Schreibflüssigkeit.\n→ Niedrige Prozesse müssen AUTOMATISIERT sein!' },
+      { q: 'Die drei Teilprozesse des hierarchiehohen Schreibens', a: '1. PLANEN: Schreibauftrag, Adressat, Ziel, Textsorte, Ideen\n2. FORMULIEREN: Ideen linear versprachlichen\n3. ÜBERARBEITEN: zuerst inhaltlich, dann formal' },
+      { q: 'Richtig oder falsch: Die Schreibprozesse laufen linear ab?', a: 'FALSCH! Sie fliessen ineinander. Beim Formulieren kann man wieder planen, beim Überarbeiten wieder formulieren etc.' },
+      { q: 'Richtig oder falsch: Ohne Rechtschreibung kann man keine guten Texte schreiben?', a: 'TEILS FALSCH: Rechtschreibkompetenz ≠ Schreibkompetenz. Jemand kann trotz Fehlern tolle Texte schreiben. Aber: Unsicherheiten binden Aufmerksamkeit.' },
+      { q: 'Kellogg-Experiment (1999) – was zeigt es?', a: 'Studierende schrieben Texte und reagierten auf akustische Signale. Reaktionszeiten beim Planen und Revidieren ähnlich hoch wie bei Schachspielern → Schreiben ist kognitiver Hochleistungssport!' },
+      { q: 'Drei Entwicklungsphasen des Schreibens nach Kellogg (2008)', a: '1. Knowledge Telling: Drauflosschreiben, nur Autor im Fokus\n2. Knowledge Transforming: Planen, Formulieren, Überarbeiten; Autor + Text\n3. Knowledge Crafting: Alle Prozesse + Leserperspektive; Autor + Text + Leser' },
+      { q: 'Was ist Knowledge Structuring?', a: 'MISCHFORM zwischen Phase 1 (Knowledge Telling) und Phase 2 (Knowledge Transforming). Keine eigenständige dritte Phase!' },
+      { q: 'Vier Stufen narrativer Texte (nach Pohl 2013)', a: '1. Assoziativer Text: Sätze ohne Bezug\n2. Verkettender Text: "und dann"-Verbindungen\n3. Gegliederter Text: Spannungsbogen, Konnektoren\n4. Textsortenfunktionaler Text: vollständige Struktur, Leserperspektive' },
+      { q: 'Warum sind Bildergeschichten NICHT empfohlen?', a: 'SuS beschreiben nur Bilder → keine eigene Kohärenz nötig; keine wirkliche Erzählkompetenz wird gefördert.' },
+      { q: 'Was sind Story Maps und warum sind sie empfohlen?', a: 'Gibt narrative Struktur vor (Erzählanlass, Figuren, Ort, Problem, Ereignisse, Lösung), ohne den Inhalt zu bestimmen → SuS müssen selbst Kohärenz herstellen.' },
+      { q: 'Schreiben als soziale Praxis – was bedeutet das?', a: 'Das Verfassen eines Textes ist immer eine kommunikative Handlung – es geht darum, auf jemanden zu wirken, etwas zu erreichen, Teil einer Gemeinschaft zu sein.' },
+      { q: 'Kohäsion vs. Kohärenz', a: 'Kohäsion: grammatisch-struktureller Zusammenhang (Textoberfläche), z.B. Pronomen, Artikel.\nKohärenz: inhaltlich-semantischer Sinnzusammenhang (Sinnebene), auch durch Weltwissen der Lesenden.' },
+      { q: 'Welcher Schreibförderansatz hat den grössten Effekt? (Philipp 2017)', a: 'Schreibstrategien vermitteln: Effektstärke d = 1.00 (grösster Effekt!)\nSchriftliches Zusammenfassen: d = 0.82\nReiner Grammatikunterricht: d = 0.05 → NICHT lernfördernd!' },
+      { q: 'Was bedeutet EPA als Schreibstrategie?', a: 'E = Erzählsituation (Wer, Wo, Wann?)\nP = Problem (unerwartetes Ereignis)\nA = Auflösung (wie wird Problem gelöst?)\nEingesetzt ab 4.–6. Klasse.' },
+      { q: 'Was bedeutet PIRSCH+ als Schreibstrategie?', a: 'P = Planen\nI = Ideen sammeln\nR = Reihenfolge festlegen\nSCH = Schreiben\n+ = Prüfschritt (Stimmt Aufbau? Nichts vergessen?)' },
+      { q: 'Kriterien für formatives (lernförderliches) Textfeedback', a: 'a) Spezifisch und im Text verankert\nb) Globale Ebene im Blick (Inhalt, nicht Form!)\nc) Dialogisch statt direktiv\nNICHT: "Achte auf Rechtschreibung"!' },
+      { q: 'Peer-Feedback vs. LP-Feedback – Forschungslage?', a: 'Peer-Feedback ist LP-Feedback GLEICHWERTIG BIS ÜBERLEGEN! (d=0.85, Meta-Analyse Wisniewski/Zierer/Hattie 2020). Muss schriftlich festgehalten werden.' },
+      { q: 'Wann beginnt Überarbeiten – auf welcher Ebene?', a: 'IMMER zuerst auf inhaltlicher Ebene, dann erst auf formaler Ebene (Rechtschreibung, Zeichensetzung, Grammatik).' },
+      { q: 'Ablauf reziprokes Peer-Feedback (5 Schritte)', a: '1. Fremden Text verstehen\n2. Text evaluieren\n3. Vorschläge notieren\n4. Vorschläge diskutieren\n5. Autor überarbeitet selbst' },
+      { q: 'Merkmale eines guten Kriterienrasters', a: 'Kriterien sind beschrieben (nicht nur benannt), genrespezifisch, Fördermassnahmen ableitbar, nachvollziehbar (auch für SuS).' },
+    ]
+  },
+  'Schriftspracherwerb': {
+    icon: '🔤',
+    cards: [
+      { q: 'Was ist ein Phonem?', a: 'Kleinste bedeutungsunterscheidende Lauteinheit. Ermittlung via Minimalpaare. Notation: /m/, /h/ etc.' },
+      { q: 'Was ist ein Allophon?', a: 'Lautvariante eines Phonems ohne Bedeutungsunterschied. z.B. Zungenspitzen-R [r] / Zapfen-R [R] / Frikativ-R [ʁ] – alle sind /r/.' },
+      { q: 'Was ist ein Minimalpaar?', a: 'Zwei Wörter mit gleicher Lautanzahl, die sich NUR in EINEM Laut unterscheiden. z.B. Tisch/Fisch. KEIN Minimalpaar: Kerze/Harze (mehr als 1 Unterschied).' },
+      { q: 'Was ist ein Graphem?', a: 'Kleinste bedeutungsunterscheidende Einheit der Schriftsprache. Ein oder mehr Buchstaben. Notation: <k>, <ch>, <sch>, <qu>.' },
+      { q: 'Drei Grundprobleme der PGK im Deutschen', a: '① Gleiches Zeichen – verschiedene Laute: ü in füsse/küsse\n② Gleicher Laut – verschiedene Zeichen: [k] = sack, burg, kalt, comic, qualle\n③ Ungleiches Zahlenverhältnis: <sch> = 3 Buchstaben / 1 Laut' },
+      { q: 'Was ist das Basisgraphem?', a: 'Die häufigste Schreibung eines Phonems (nach Siekmann & Thomé 2018, Analyse von 24\'000 Wörtern). z.B. /iː/ → <ie> ist Basisgraphem (nicht <i>!)' },
+      { q: 'Was ist phonologische Bewusstheit (Definition)?', a: 'Metakognitive Fähigkeit, vom Wortsinn zu abstrahieren und sich auf den lautlichen Aspekt zu konzentrieren. Umfasst: Abstraktionsfähigkeit, Selbstbeobachtung, explizite Kontrolle.' },
+      { q: 'Phonologische Bewusstheit im weiteren vs. engeren Sinne?', a: 'Weiterer Sinn (Vorschulalter): Reime erkennen, Silben segmentieren.\nEngerer Sinn (Schulalter): Einzellaute analysieren, Phonem-Graphem-Korrespondenz.' },
+      { q: 'Wann ist die Förderung phonologischer Bewusstheit am wirksamsten?', a: 'Im Kindergartenalter! KG: d=1.25 (sehr gross). Andere Altersstufen: d=0.48 (mittel). → Früh beginnen! Wirkung nimmt mit Alter ab.' },
+      { q: 'Stufenmodell Frith (1985) – welche Stufen?', a: '1. Logografische Stufe: Wörter anhand visueller Merkmale (ohne Buchstaben-Laut-Einsicht)\n2. Alphabetische Stufe: Buchstaben-Laut-Beziehung erkannt, lautgetreues Schreiben\n3. Orthografische Stufe (implizit): Wortbilder automatisiert' },
+      { q: 'Wie viele Laute hat das Standarddeutsche, wie viele Buchstaben?', a: 'Ca. 40–45 Laute, aber nur 29/30 Buchstaben (inkl. ä, ö, ü). → Ca. 90 Grapheme.' },
+      { q: 'Was sind Konsonanten nach Artikulationsart? Nenne 4.', a: 'Frikativ (Reibelaut): f, s, sch, ch\nPlosiv (Knalllaut): p, t, k, b, d, g\nNasal: m, n, ng\nAffrikat: pf, ts, tsch' },
+      { q: 'Was ist ein Sprossvokal?', a: 'Eingefügter Vokal in Konsonantencluster durch L1-Transfer. z.B. "Brief" → B(i)rif (L1 Spanisch/Italienisch)' },
+      { q: 'Was ist ein Schwa?', a: 'e-Schwa [ə] = Messe (unbetontes e)\na-Schwa [ɐ] = Messer (im südlichen Sprachraum weniger gebräuchlich)' },
+      { q: 'Didaktische Zugänge zum Schriftspracherwerb – welche gibt es?', a: '1. PGK-orientiert / analytisch-synthetisch\n2. Silbenorientiert\n3. Spracherfahrungsansatz\n4. Lesen durch Schreiben' },
+    ]
+  },
+  'Handschrift': {
+    icon: '🖊️',
+    cards: [
+      { q: 'Was ist die Deutschschweizer Basisschrift?', a: 'Teilverbundene Schulschrift, seit 31.10.2014 in allen Deutschschweizer Kantonen (EDK-Empfehlung). Basiert auf "Basisschrift nach Max Schläpfer". Löste die Schnürlischrift ab.' },
+      { q: 'Wann wurde die Basisschrift zuerst obligatorisch eingeführt?', a: '2011 zuerst im Kanton Luzern, dann 31.10.2014 koordiniert in allen Deutschschweizer Kantonen.' },
+      { q: 'Welche Buchstaben können in der Basisschrift verbunden werden?', a: 'NUR Kleinbuchstaben verbinden. Buchstaben die auf der Grundlinie enden: a, d, h, i, l, m, n, u, ä, ü sowie c, e (t, k).\nKEINE Verbindungen mit Dreh-Deckstrich: a, c, d, g, o, q, s' },
+      { q: 'Einführung der Basisschrift nach Klasse – Übersicht', a: '1. Klasse: Unverbunden\n2. Klasse: Rundwenden aus dem Schwung (a,h,d,k,l,t,n,e,i,c,m,u,ä,ü)\n3./4. Klasse: Teilweise verbinden\n4.–6. Klasse: Geläufige, leserliche, persönliche Handschrift' },
+      { q: 'Kriterien für eine gute Handschrift', a: '1. Leserlichkeit\n2. Geläufigkeit (Automatisierung)\n3. Gleichmässige Ausrichtung (auf Grundlinie)\n4. Angemessene Buchstabengrösse\n5. Regelmässige Wortabstände (~1 Fingerbreite)\n6. Persönliche Note (ab Zyklus 2)' },
+      { q: 'Schriftproben beurteilen – 4 Kriterien', a: '1. Buchstaben lesbar geformt?\n2. Gleichmässige Ausrichtung (auf Grundlinie)?\n3. Grösse der Buchstaben stimmt?\n4. Wortabstände regelmässig (~1 Fingerbreite)?\nSkala: 1 (trifft nicht zu) bis 6 (völlig zu)' },
+      { q: 'Handschrift vs. Tastaturschreiben – sind sie übertragbar?', a: 'NEIN! Es sind SEPARATE motorische Fertigkeiten. Wer die eine beherrscht, kann nicht automatisch die andere anwenden. Beide müssen bis zur soliden Expertise geübt werden. (Hurschler Lichtsteiner, 2020)' },
+      { q: 'Effektstärken Handschriftvermittlung (Hurschler Lichtsteiner, 2020)', a: 'Handschrift → Textqualität: d=0.84 (GROSS)\nHandschrift → Textlänge: d=1.33 (SEHR GROSS)\nHandschrift → Schreibflüssigkeit: d=0.48 (mittel)' },
+      { q: 'Drei Grundsätze der Handschriftvermittlung (Sturm/Weder, 2016)', a: '1. Übungssequenzen KURZ (max. 10 Min.) und MEHRMALS WÖCHENTLICH\n2. Vermittlung möglichst EXPLIZIT\n3. Übungen anschliessend mit TEXTPRODUKTION kombinieren' },
+      { q: 'Was ist korrekte Stifthaltung (Dreipunktgriff)?', a: 'Daumen, Zeige- und Mittelfinger (Schreibgerät liegt auf dem Mittelfinger). Schreibhand auf Kleinfingerseite aufgelegt. Blatt: Rechtshänder → leicht links drehen; Linkshänder → leicht rechts.' },
+      { q: 'Lineaturen nach Klasse', a: 'Anfang: ohne Lineaturen (frei)\n1./2. Klasse: grosses 3-Gassen-Raster (18 mm)\n3./4. Klasse: 2-Gassen-Lineatur (18 mm mit Standlinie)\n5./6. Klasse: 1-Gassen-Lineatur (15 mm mit Standlinie)' },
+      { q: 'Automatisierung vs. Genauigkeit – was ist wichtiger?', a: 'AUTOMATISIERUNG ist wichtiger als Genauigkeit! Zu viel Genauigkeitsforderung führt besonders bei schreibschwächeren Kindern zu mehr Druck, nicht zum Erfolg. (Hurschler Lichtsteiner, 2023)' },
+      { q: 'Tastaturschreiben im Lehrplan 21 – Ziel?', a: 'Möglichst flüssiges und fehlerarmes Schreiben nach dem 10-Finger-System, bei dem Schreibende den Blick auf dem Bildschirm halten können (Blindschreiben = Zeichen der Automatisierung).' },
+      { q: 'Ab welchem Zyklus beginnt Tastaturschreiben (LP21)?', a: 'Ab Zyklus 2 (Tendenz: Zuerst Handschrift festigen, dann Tastaturschreiben beginnen). Zyklus 3: ausreichend automatisiert mit Tastatur schreiben.' },
+    ]
+  },
+  'Sprachreflexion': {
+    icon: '🔍',
+    cards: [
+      { q: 'Was sind die vier Morphemtypen?', a: '1. Stammmorphem: LIEB, TISCH (muss immer vorkommen)\n2. Präfix/Vormorphem: AB-, VER-, UN-\n3. Suffix/Nachmorphem: -LICH, -UNG, -KEIT\n4. Flexionsmorphem: -E, -ST, -EN, -ER (grammatische Funktion)' },
+      { q: 'Morpheme vs. Silben – was ist der Unterschied?', a: 'Morpheme: bedeutungs-/funktionstragend (stein + e = 2 Morpheme)\nSilben: Rhythmuseinheiten (stei-ne = 2 Silben)\n→ Wortbausteine und Silben sind NICHT dasselbe!' },
+      { q: 'Was sind Allomorphe?', a: 'Unterschiedliche Morphe, die dieselbe Bedeutung ausdrücken. z.B. Plural-Morpheme: Kinder, Frauen, Gaben, Autos – alle drücken Plural aus.' },
+      { q: 'Vier Wortbildungsverfahren im Deutschen', a: '1. Komposition (Haus+Tür=Haustür)\n2. Derivation (LIEB+LICH=lieblich)\n3. Konversion (stehen → das Stehen)\n4. Kurzwortbildung (Automobil → Auto, Omnibus → Bus)' },
+      { q: 'Was ist Flexion? Unterschied Konjugation vs. Deklination?', a: 'Flexion = grammatische Formveränderung.\nKonjugation: Verben nach Person, Numerus, Tempus, Modus, Genus verbi.\nDeklination: Nomen/Adj./Begleiter nach Kasus, Genus, Numerus.' },
+      { q: 'Was ist das Vorfeld im Stellungsfeldermodell?', a: 'Position VOR der linken Verbklammer (LVK). Immer nur EIN Satzglied (oder keins). Typisch für deutsche Verbzweitsätze.' },
+      { q: 'Verbzweitsatz vs. Verberstsatz vs. Verbendsatz', a: 'V2 (Kernsatz): Vorfeld besetzt, finites Verb an 2. Stelle.\nV1 (Stirnsatz): Vorfeld leer, finites Verb zuerst (Fragen, Aufforderungen).\nV-letzt: Meist Nebensätze, alle Verbteile in RSK.' },
+      { q: 'Was ist die Verbklammer im Deutschen?', a: 'Verbteile sind auf zwei Positionen verteilt (diskontinuierlich): finites Verb vorne (LVK), Rest hinten (RVK). z.B. Paul HAT … ANGEFANGEN. Im Englischen stehen Verbteile nebeneinander.' },
+      { q: 'Grammatische Proben – welche 5 gibt es?', a: '1. Verschiebeprobe (Satzglied bestimmen)\n2. Ersatzprobe (Kasus/Wortart)\n3. Weglassprobe (Kern bestimmen)\n4. Erweiterungsprobe (Eigenschaften sichtbar)\n5. Flexionsprobe (Wortartbestimmung)' },
+      { q: 'Traditioneller vs. moderner Grammatikunterricht', a: 'Traditionell: formal, LP-geleitet, Begriffe im Zentrum, kein Verstehen, Fokus Satz-/Wortlehre.\nModern: funktional, induktiv, Sprachbewusstheit, Mehrsprachigkeit einbezogen.' },
+      { q: 'Was sind die grammatikdidaktischen Zugänge?', a: 'Formal, funktional, deduktiv (Regel → Beispiel), induktiv (Beispiel → Regel), sprachkontrastiv (Sprachen vergleichen).' },
+      { q: 'Was ist Sprachbewusstheit (Language Awareness)?', a: 'Bewusstes Nachdenken über Sprache, ihre Strukturen und Funktionen. Geht über analytische Grammatik hinaus. Mehrsprachigkeit wird als Ressource genutzt.' },
+      { q: 'Stolpersteine DaZ – Satzgliedstellung', a: 'Im Deutschen: Vorfeld nur EIN Satzglied → finites Verb immer an 2. Stelle (V2). FALSCH: *Nach einem langen Flug Lale erreicht eine Steppe. (V an 3. Stelle)' },
+      { q: 'Wortartenübersicht – flektierbar vs. nicht flektierbar', a: 'Flektierbar: Verb (Konjugation), Nomen (Kasus, Genus), Pronomen (Kasus), Adjektiv (Kasus, Komparation).\nNicht flektierbar: Partikel, Präpositionen, Konjunktionen, Interjektionen, Adverbien.' },
+    ]
+  }
+};
+
+const MC_QUESTIONS = {
+  'Lesen': [
+    {
+      q: 'Welche Aussagen zur Definition der Lesekompetenz (PISA/OECD 2019) sind RICHTIG?',
+      opts: [
+        'Lesekompetenz umfasst das Lokalisieren relevanter Informationen in Texten.',
+        'Lesekompetenz beinhaltet ausschliesslich das Verstehen von Fliesstext.',
+        'Lesekompetenz bedeutet, Texte zu bewerten und über sie zu reflektieren.',
+        'Lesekompetenz dient der gesellschaftlichen Teilhabe.',
+        'Lesekompetenz ist nur für die schulische Ausbildung relevant.'
+      ],
+      correct: [0, 2, 3],
+      expl: 'Lesekompetenz umfasst Lokalisieren, Verstehen, Bewerten, Reflektieren und das Nutzen für eigene Ziele und Teilhabe. Sie gilt für alle drei Texttypen (kontinuierlich, diskontinuierlich, multimedial).'
+    },
+    {
+      q: 'Welche Aussagen zu PISA 2022 (Schweiz) und PIAAC sind KORREKT?',
+      opts: [
+        '25% der 15-jährigen Schweizer SuS erreichen nur Niveau 1 im Lesen (unter Niveau 2).',
+        '21% der ständigen Schweizer Wohnbevölkerung (16–65 Jahre) sind unter Niveau 2 (PIAAC).',
+        '25% ist die PIAAC-Zahl für Erwachsene.',
+        'Der Anteil leistungsschwacher SuS stieg von 20% (2015) auf 25% (2022).',
+        'Der Anteil leistungsstarker SuS (Niveau 5+6) halbierte sich zwischen 2015 und 2022.'
+      ],
+      correct: [0, 1, 3],
+      expl: '25% = PISA 2022 (15-Jährige); 21% = PIAAC (Erwachsene 16–65 J.). Leistungsstarke blieben stabil bei 8–9%.'
+    },
+    {
+      q: 'Welche Aussagen über das Mehrebenenmodell (Rosebrock/Nix 2012) sind RICHTIG?',
+      opts: [
+        'Die drei Ebenen laufen parallel und gleichzeitig ab.',
+        'Die Prozessebene beschreibt kognitive Tätigkeiten beim Lesen.',
+        'Die Soziale Ebene beinhaltet Anschlusskommunikation.',
+        'Die drei Ebenen laufen nacheinander ab.',
+        'Die Subjektebene umfasst das Leseselbstkonzept.'
+      ],
+      correct: [0, 1, 2, 4],
+      expl: 'Die 3 Ebenen laufen PARALLEL ab (nicht nacheinander). Soziale Ebene = Anschlusskommunikation, Familie, Schule. Subjektebene = Leseselbstkonzept, Motivation, Interessen, Vorwissen.'
+    },
+    {
+      q: 'Welche Prozesse gehören zu den HIERARCHIENIEDRIGEN (basalen) Leseprozessen?',
+      opts: [
+        'Buchstaben- und Wortidentifikation',
+        'Globale Kohärenzbildung (Makrostruktur)',
+        'Syntaktisch-semantische Repräsentationen',
+        'Lokale Kohärenzbildung (Satzebene)',
+        'Superstrukturen erkennen (Textmuster)'
+      ],
+      correct: [0, 2, 3],
+      expl: 'Hierarchieniedrig = automatisiert: Buchstaben-/Wortidentifikation, syntaktisch-semantische Repräsentationen, lokale Kohärenzbildung. Hierarchiehoch = bewusst: globale Kohärenz, Superstrukturen, Vorwissenintegration.'
+    },
+    {
+      q: 'Welche Aussagen zur Lesemotivation sind KORREKT?',
+      opts: [
+        'Lesemotivation führt zu Lesekompetenz.',
+        'Lesekompetenz führt zu Lesemotivation.',
+        'Antolin hat laut Forschung einen negativen Effekt auf die Lesemotivation.',
+        'Extrinsische Motivation (Punkte, Noten) wirkt negativ auf intrinsische Motivation.',
+        'Antolin fördert das Textverstehen durch seine Detailfragen.'
+      ],
+      correct: [1, 2, 3],
+      expl: 'Richtig: Lesekompetenz → Lesemotivation (nicht umgekehrt!). Antolin: negativer Effekt (lokale Fragen, frustrierend für schwächere SuS). Extrinsische Motivation wirkt negativ auf intrinsische.'
+    },
+    {
+      q: 'Welche Aspekte gehören zur Definition der Leseflüssigkeit (Gold 2018)?',
+      opts: [
+        'Fehlerfrei (mind. 95% korrekte Wörter)',
+        'Automatisierung (lexikalischer Weg)',
+        'Textverstehen und Inferenzbildung',
+        'Angemessene Lesegeschwindigkeit (Ende 4. Kl.: ca. 100 RWM)',
+        'Prosodie (segmentiert und sinnvoll betont)'
+      ],
+      correct: [0, 1, 3, 4],
+      expl: 'Die 4 Aspekte der Leseflüssigkeit: Genauigkeit (95%), Automatisierung (direkter Weg), Geschwindigkeit (100 RWM Kl. 4), Prosodie. Textverstehen ist das ZIEL der Leseflüssigkeit, nicht Teil ihrer Definition.'
+    },
+    {
+      q: 'Welche Aussagen zu den drei Ebenen des Textverstehens (Kintsch 1998) sind KORREKT?',
+      opts: [
+        'Die Textoberfläche ist nur der Ausgangspunkt; Texte werden nicht wörtlich erinnert.',
+        'Globale Kohärenz gehört zum Situationsmodell.',
+        'Das Situationsmodell integriert Vorwissen, Schemata und Inferenzen.',
+        'Die Textbasis enthält Mikro- und Makrostruktur.',
+        'Globale Kohärenz gehört zur Textbasis.'
+      ],
+      correct: [0, 2, 3, 4],
+      expl: 'Globale Kohärenz gehört zur TEXTBASIS (Makrostruktur), NICHT zum Situationsmodell! Situationsmodell = Vorwissen + Schemata + Inferenzen + Textverstehen → das Ziel.'
+    },
+    {
+      q: 'Welche Aussagen zum Lautleseverfahren und Vielleseverfahren sind RICHTIG?',
+      opts: [
+        'Lautleseverfahren zielt auf basale Prozesse (Automatisierung, Worterkennung).',
+        'Vielleseverfahren ist empirisch besser belegt als Lautleseverfahren.',
+        'Beim Lautlesetandem: Platz 1 wird mit Platz 11 (bei 20 SuS) zusammengekoppelt.',
+        'Vielleseverfahren fördert primär die Subjektebene (Motivation, Lesefreude).',
+        'Wortschatzvorentlastung erfolgt NACH dem Lautlesen.'
+      ],
+      correct: [0, 2, 3],
+      expl: 'Lautlesen: besser empirisch belegt (nicht Viellesen!). Tandem: Platz 1 mit Platz 11 (Mitte der Rangliste). Vorentlastung erfolgt VOR dem Lesen. Viellesen → Subjektebene.'
+    },
+  ],
+  'Schreiben': [
+    {
+      q: 'Welche Aussagen zum Schreibprozessmodell (Hayes-Flower) sind RICHTIG?',
+      opts: [
+        'Die hierarchieniedrigen Prozesse müssen automatisiert sein.',
+        'Planen, Formulieren, Überarbeiten laufen linear nacheinander ab.',
+        'Das Arbeitsgedächtnis ist eine zentrale Komponente beim Schreiben.',
+        'Verschriften umfasst Handschrift, Tastaturschreiben und Rechtschreibung.',
+        'Schreiben ist eine kognitiv wenig anspruchsvolle Tätigkeit.'
+      ],
+      correct: [0, 2, 3],
+      expl: 'Teilprozesse laufen NICHT linear ab, sondern fliessen ineinander. Schreiben ist kognitiver Hochleistungssport (Kellogg 1999). Arbeitsgedächtnis ist zentral.'
+    },
+    {
+      q: 'Welche Aussagen zur Schreibentwicklung (Kellogg 2008) sind KORREKT?',
+      opts: [
+        'Knowledge Telling = Drauflosschreiben, nur Autor im Fokus.',
+        'Knowledge Crafting berücksichtigt Autor, Text UND Leserperspektive.',
+        'Knowledge Structuring ist eine eigenständige dritte Phase.',
+        'Knowledge Transforming umfasst Planen, Formulieren, Überarbeiten.',
+        'Knowledge Structuring ist eine Mischform zwischen Phase 1 und 2.'
+      ],
+      correct: [0, 1, 3, 4],
+      expl: 'Knowledge Structuring ist eine MISCHFORM (nicht eigenständige Phase 3!) zwischen Knowledge Telling und Knowledge Transforming.'
+    },
+    {
+      q: 'Welche Schreibförderansätze sind empirisch BESONDERS WIRKSAM? (Philipp 2017)',
+      opts: [
+        'Schreibstrategien vermitteln (d=1.00)',
+        'Reiner Grammatikunterricht (d=0.05)',
+        'Externe Produktziele setzen (d=0.80)',
+        'Schriftliches Zusammenfassen (d=0.82)',
+        'Kooperatives Schreiben (d=0.66)'
+      ],
+      correct: [0, 2, 3, 4],
+      expl: 'Reiner Grammatikunterricht ist NICHT lernfördernd (d=0.05, nicht signifikant). Alle anderen Ansätze haben bedeutsame Effekte, besonders Schreibstrategien vermitteln (d=1.00, grösster Effekt).'
+    },
+    {
+      q: 'Welche Kriterien machen eine Schreibaufgabe GUT?',
+      opts: [
+        'Die Aufgabe ist in eine nachvollziehbare Schreibsituation eingebettet.',
+        'Das kommunikative Schreibziel ist klar.',
+        'Die Textsorte muss nicht benannt werden.',
+        'Ein klarer Adressat ist erkennbar.',
+        'Feedback wird von Anfang an eingeplant.'
+      ],
+      correct: [0, 1, 3, 4],
+      expl: 'Gute Schreibaufgaben sind situiert, haben klares Schreibziel, benannten Adressat, klare Textsorte und Feedback. Die Textsorte MUSS benannt/geklärt werden!'
+    },
+    {
+      q: 'Welche Aussagen zu formativem Feedback beim Schreiben sind KORREKT?',
+      opts: [
+        'Formatives Feedback ist prozessbegleitend und förderorientiert.',
+        '"Achte auf weniger Fehler" ist ein gutes formatives Feedback.',
+        'Formatives Feedback soll spezifisch und im Text verankert sein.',
+        'Peer-Feedback ist LP-Feedback gleichwertig bis überlegen.',
+        'Textüberarbeitung beginnt immer auf der inhaltlichen Ebene.'
+      ],
+      correct: [0, 2, 3, 4],
+      expl: '"Achte auf weniger Fehler" ist SCHLECHTES Feedback (hierarchieniedrig, nicht spezifisch, nicht verankert). Gutes Feedback: spezifisch, inhaltlich (nicht formal!), dialogisch.'
+    },
+  ],
+  'Schriftspracherwerb': [
+    {
+      q: 'Welche Aussagen zu Phonem und Allophon sind RICHTIG?',
+      opts: [
+        'Das Phonem ist die kleinste bedeutungsunterscheidende Lauteinheit.',
+        'Allophone unterscheiden die Bedeutung von Wörtern.',
+        'Zungenspitzen-R und Zapfen-R sind Allophone desselben Phonems /r/.',
+        'Minimalpaare dienen zur Ermittlung von Phonemen.',
+        'Tisch und Fisch sind kein Minimalpaar.'
+      ],
+      correct: [0, 2, 3],
+      expl: 'Allophone sind Lautvarianten OHNE Bedeutungsunterschied. Tisch/Fisch sind ein Minimalpaar (nur 1 Lautunterschied). Kerze/Harze ist KEIN Minimalpaar.'
+    },
+    {
+      q: 'Welche Aussagen zu den Grundproblemen der PGK im Deutschen sind KORREKT?',
+      opts: [
+        'Der Laut [k] kann durch die Schreibungen k, ck, g (Burg), c, qu realisiert werden.',
+        'Das Basisgraphem für /iː/ ist <i>, nicht <ie>.',
+        '<sch> besteht aus 3 Buchstaben, repräsentiert aber nur 1 Laut.',
+        'Im Deutschen gibt es ca. 40–45 Laute, aber nur 29/30 Buchstaben.',
+        'Es gibt ein 1:1-Verhältnis zwischen Lauten und Buchstaben im Deutschen.'
+      ],
+      correct: [0, 2, 3],
+      expl: 'Das Basisgraphem für /iː/ ist <ie> (nicht <i>!). Es gibt KEIN 1:1-Verhältnis. <sch> = 3 Buchstaben / 1 Laut. [k] hat viele Schreibungen.'
+    },
+    {
+      q: 'Welche Aussagen zur phonologischen Bewusstheit sind KORREKT?',
+      opts: [
+        'Phonologische Bewusstheit im weiteren Sinne umfasst Reime erkennen und Silben segmentieren.',
+        'Phonologische Bewusstheit ist eine automatisierte Fähigkeit.',
+        'Die Förderung ist im Kindergartenalter am wirksamsten (d=1.25).',
+        'Phonologische Bewusstheit hat Vorhersagekraft für Lese- und Rechtschreibentwicklung.',
+        'Phonologische Bewusstheit im engeren Sinne bezieht sich auf Einzellaute analysieren.'
+      ],
+      correct: [0, 2, 3, 4],
+      expl: 'Phonologische Bewusstheit ist eine METAkognitive Fähigkeit (bewusst, nicht automatisiert). Im KG: d=1.25 (sehr gross), andere Altersstufen: d=0.48. Früh fördern!'
+    },
+    {
+      q: 'Welche Aussagen zu den Stufen nach Frith (1985) sind RICHTIG?',
+      opts: [
+        'In der logografischen Stufe erkennen Kinder Wörter anhand visueller Merkmale (Logos).',
+        'In der alphabetischen Stufe wird die Buchstaben-Laut-Beziehung erkannt.',
+        'Lesen und Schreiben werden gleichzeitig erworben.',
+        '"LOITETOTS UFARENISTLBÖ" ist ein Beispiel für die alphabetische Stufe.',
+        'Das Modell thematisiert präliterarische Sozialisation.'
+      ],
+      correct: [0, 1, 3],
+      expl: 'Lesen und Schreiben werden NICHT gleichzeitig erworben – abwechselnd übernimmt eine Aktivität die Vorreiterrolle. Das Modell thematisiert KEINE präliterarische Sozialisation.'
+    },
+  ],
+  'Handschrift': [
+    {
+      q: 'Welche Aussagen zur Deutschschweizer Basisschrift sind KORREKT?',
+      opts: [
+        'Die Basisschrift wurde am 31.10.2014 in allen Deutschschweizer Kantonen eingeführt.',
+        'Die Basisschrift ist eine vollverbundene Schrift wie die Schnürlischrift.',
+        'Die Basisschrift basiert auf der "Basisschrift nach Max Schläpfer".',
+        'Zuerst wurde die Basisschrift 2011 im Kanton Luzern obligatorisch eingeführt.',
+        'Die Basisschrift kann nur unverbunden geschrieben werden.'
+      ],
+      correct: [0, 2, 3],
+      expl: 'Die Basisschrift ist TEILVERBUNDEN (nicht vollverbunden wie die Schnürlischrift). Sie kann unverbunden UND teilverbunden geschrieben werden.'
+    },
+    {
+      q: 'Welche Buchstaben können in der Basisschrift (3./4. Klasse) verbunden werden?',
+      opts: [
+        'a, d, h, i, l, m, n, u, ä, ü können verbunden werden.',
+        'g, o, q, s können verbunden werden.',
+        'Nur Grossbuchstaben werden verbunden.',
+        'c, e (sowie t, k) können ebenfalls verbunden werden.',
+        'Buchstaben mit Dreh-Deckstrich (a, c, d, g, o, q, s) können NICHT verbunden werden.'
+      ],
+      correct: [0, 3, 4],
+      expl: 'NUR Kleinbuchstaben verbinden. Verbindbar (enden auf Grundlinie): a,d,h,i,l,m,n,u,ä,ü und c,e (t,k). KEINE Verbindungen mit Dreh-Deckstrich: a,c,d,g,o,q,s.'
+    },
+    {
+      q: 'Welche Aussagen zu den Effekten des Handschrifttrainings (Hurschler Lichtsteiner, 2020) sind KORREKT?',
+      opts: [
+        'Handschrift vermitteln hat eine Effektstärke von 0.84 auf Textqualität (GROSS).',
+        'Handschrift und Tastaturschreiben sind dieselbe motorische Fertigkeit.',
+        'Handschrift vermitteln hat eine Effektstärke von 1.33 auf Textlänge (SEHR GROSS).',
+        'Orthografie vermitteln hat den grössten Effekt auf Textqualität.',
+        'Handschrift und Tastaturschreiben sind SEPARATE motorische Fertigkeiten.'
+      ],
+      correct: [0, 2, 4],
+      expl: 'Sie sind SEPARATE Fertigkeiten! Orthografie hat kleinen Effekt (d=0.19). Handschrift → Textqualität: d=0.84; Textlänge: d=1.33.'
+    },
+    {
+      q: 'Welche Aussagen zu den Grundsätzen der Handschriftvermittlung sind RICHTIG?',
+      opts: [
+        'Übungssequenzen sind kurz (max. 10 Min.) und finden mehrmals wöchentlich statt.',
+        'Übungssequenzen sollen möglichst lang und intensiv sein (1 Stunde pro Woche).',
+        'Die Vermittlung erfolgt möglichst explizit.',
+        'Übungen basaler Fertigkeiten werden anschliessend mit Textproduktion kombiniert.',
+        'Genauigkeit hat immer Vorrang vor Automatisierung.'
+      ],
+      correct: [0, 2, 3],
+      expl: 'NICHT: lange Blöcke einmal pro Woche, sondern KURZE Einheiten MEHRMALS wöchentlich. Automatisierung ist wichtiger als Genauigkeit (Hurschler Lichtsteiner, 2023).'
+    },
+    {
+      q: 'Welche Kriterien gelten für die Beurteilung einer Schriftprobe?',
+      opts: [
+        'Buchstaben sind einzeln lesbar geformt.',
+        'Die Schrift ist vollverbunden.',
+        'Gleichmässige Ausrichtung auf der Grundlinie.',
+        'Angemessene, einheitliche Buchstabengrösse.',
+        'Regelmässige Wortabstände (ca. 1 Fingerbreite).'
+      ],
+      correct: [0, 2, 3, 4],
+      expl: '4 Beurteilungskriterien: 1) Lesbar geformt, 2) Auf Grundlinie ausgerichtet, 3) Grösse stimmt, 4) Wortabstände (~1 Fingerbreite). Vollverbundenheit ist kein Kriterium – Basisschrift kann auch unverbunden sein!'
+    },
+  ],
+  'Sprachreflexion': [
+    {
+      q: 'Welche Aussagen zu Morphemen sind KORREKT?',
+      opts: [
+        'Morpheme sind bedeutungs- oder funktionstragend.',
+        'Silben und Morpheme sind dasselbe.',
+        'Das Stammmorphem muss immer vorkommen.',
+        'Flexionsmorpheme haben grammatische Funktion (Kasus, Numerus, Tempus).',
+        'Allomorphe drücken dieselbe Bedeutung/Funktion auf verschiedene Weisen aus.'
+      ],
+      correct: [0, 2, 3, 4],
+      expl: 'Silben = Rhythmuseinheiten, Morpheme = bedeutungstragend. Manchmal fallen sie zusammen, aber sie sind NICHT dasselbe (stei-ne vs. stein-e).'
+    },
+    {
+      q: 'Welche Aussagen zur Verbstellung im Deutschen sind RICHTIG?',
+      opts: [
+        'Im Verbzweitsatz besetzt das finite Verb die zweite Position (LVK).',
+        'Im Vorfeld dürfen beliebig viele Satzglieder stehen.',
+        'Im Verbendsatz (Nebensatz) stehen alle Verbteile in der RVK.',
+        'Im Verberstsatz ist das Vorfeld leer.',
+        'Die Verbklammer ist ein Merkmal des Englischen, nicht des Deutschen.'
+      ],
+      correct: [0, 2, 3],
+      expl: 'Im Vorfeld steht immer nur EIN Satzglied (oder keins) – typisch für V2-Sätze. Die Verbklammer ist ein DEUTSCHES Merkmal (nicht Englisch).'
+    },
+    {
+      q: 'Welche Wortbildungsverfahren sind im Deutschen gebräuchlich?',
+      opts: [
+        'Komposition (Haustür = Haus + Tür)',
+        'Derivation (lieblich = lieb + -lich)',
+        'Konversion (stehen → das Stehen)',
+        'Agglutination (spezifisch für Türkisch)',
+        'Kurzwortbildung (Auto aus Automobil)'
+      ],
+      correct: [0, 1, 2, 4],
+      expl: 'Agglutination ist ein Merkmal agglutinierend Sprachen wie Türkisch. Im Deutschen: Komposition, Derivation, Konversion, Kurzwortbildung, Fremdwörter, Wortschöpfung.'
+    },
+    {
+      q: 'Welche Aussagen zu grammatischen Proben sind KORREKT?',
+      opts: [
+        'Die Verschiebeprobe hilft, Satzglieder zu bestimmen.',
+        'Die Ersatzprobe dient der Kasusbestimmung.',
+        'Die Weglassprobe macht das grammatische Grundgerüst sichtbar.',
+        'Die Flexionsprobe bestimmt Wortarten.',
+        'Grammatische Proben werden ausschliesslich im Fremdsprachenunterricht eingesetzt.'
+      ],
+      correct: [0, 1, 2, 3],
+      expl: 'Alle vier Proben sind korrekt und werden im DEUTSCHUNTERRICHT (nicht nur Fremdsprachen) eingesetzt, um grammatische Strukturen zu untersuchen.'
+    },
+  ]
+};
+
+// WRITING DATA
+const BASISSCHRIFT_LETTERS = [
+  { letter: 'a', rule: 'Verbindbar, aber KEIN Dreh-Deckstrich → kann nicht verbunden folgen' },
+  { letter: 'b', rule: 'Keine Verbindung (endet nicht auf Grundlinie)' },
+  { letter: 'c', rule: 'Verbindbar (endet auf Grundlinie) – aber auch Dreh-Deckstrich: Sonderfall' },
+  { letter: 'd', rule: 'Verbindbar (auf Grundlinie) – aber Dreh-Deckstrich! → keine Verbindung danach' },
+  { letter: 'e', rule: 'Verbindbar (auf Grundlinie)' },
+  { letter: 'f', rule: 'Keine Verbindung (Überlänge)' },
+  { letter: 'g', rule: 'Dreh-Deckstrich → KEINE Verbindung' },
+  { letter: 'h', rule: 'Verbindbar (auf Grundlinie)' },
+  { letter: 'i', rule: 'Verbindbar (auf Grundlinie)' },
+  { letter: 'j', rule: 'Keine Verbindung (Unterlänge)' },
+  { letter: 'k', rule: 'Verbindbar (auf Grundlinie)' },
+  { letter: 'l', rule: 'Verbindbar (auf Grundlinie)' },
+  { letter: 'm', rule: 'Verbindbar (auf Grundlinie)' },
+  { letter: 'n', rule: 'Verbindbar (auf Grundlinie)' },
+  { letter: 'o', rule: 'Dreh-Deckstrich → KEINE Verbindung' },
+  { letter: 'p', rule: 'Keine Verbindung (Unterlänge)' },
+  { letter: 'q', rule: 'Dreh-Deckstrich → KEINE Verbindung' },
+  { letter: 'r', rule: 'Keine Verbindung (spezielle Form)' },
+  { letter: 's', rule: 'Dreh-Deckstrich → KEINE Verbindung' },
+  { letter: 't', rule: 'Verbindbar (auf Grundlinie)' },
+  { letter: 'u', rule: 'Verbindbar (auf Grundlinie)' },
+  { letter: 'v', rule: 'Keine Verbindung' },
+  { letter: 'w', rule: 'Keine Verbindung' },
+  { letter: 'x', rule: 'Keine Verbindung' },
+  { letter: 'y', rule: 'Keine Verbindung (Unterlänge)' },
+  { letter: 'z', rule: 'Keine Verbindung' },
+  { letter: 'ä', rule: 'Verbindbar (auf Grundlinie)' },
+  { letter: 'ö', rule: 'Dreh-Deckstrich → KEINE Verbindung' },
+  { letter: 'ü', rule: 'Verbindbar (auf Grundlinie)' },
+];
+
+const WRITING_WORDS = ['lesen', 'schreiben', 'lernen', 'Schule', 'Silbe', 'Graphem', 'Phonem', 'Morph', 'Kohärenz', 'Prosodie', 'Tandem', 'Leseziel', 'Basisschrift', 'Verbindung', 'Buchstabe', 'Grundlinie', 'Wortschatz', 'Strategie'];
+const WRITING_SENTENCES = [
+  'Die Basisschrift kann unverbunden und teilverbunden geschrieben werden.',
+  'Leseflüssigkeit ist die Brücke zwischen Dekodieren und Textverstehen.',
+  'Hierarchieniedrige Prozesse müssen automatisiert sein.',
+  'Schreiben ist eine kognitive Höchstleistung.',
+  'Die Phonologische Bewusstheit ist eine zentrale Vorläuferfähigkeit.',
+];
+
+// GLOSSARY DATA
+const GLOSSARY = [
+  {
+    title: '📖 Lesen – Schlüsselbegriffe & MC-Fallen',
+    terms: [
+      { name: 'Lesekompetenz (PISA)', def: 'Lokalisieren, Verstehen, Bewerten, Reflektieren schriftlicher Texte (kontinuierlich, diskontinuierlich, multimedial).' },
+      { name: 'PISA 25% vs. PIAAC 21%', def: '25% = PISA 2022 (15-Jährige unter Niveau 2). 21% = PIAAC Erwachsene (16–65 J.) – NICHT verwechseln!' },
+      { name: 'Mehrebenenmodell (PARALLEL!)', def: 'Prozess-, Subjekt- und Sozialebene laufen PARALLEL ab – NICHT nacheinander!' },
+      { name: 'Lesemotivation ← Lesekompetenz', def: 'NICHT: Motivation → Kompetenz. RICHTIG: Lesekompetenz → Lesemotivation!' },
+      { name: 'Antolin – NEGATIVER Effekt', def: 'Antolin hat laut Forschung negativen Effekt auf Lesemotivation (Detailfragen, frustrierend).' },
+      { name: 'Leseflüssigkeit – 4 Aspekte', def: 'Genauigkeit (95%), Automatisierung (direkter Weg), Tempo (100 RWM Kl.4), Prosodie.' },
+      { name: 'Frustrationsniveau', def: 'Unter 90% korrekt → MUSS VERMIEDEN WERDEN! (Nicht unter 95%!)' },
+      { name: 'Globale Kohärenz → Textbasis!', def: 'Globale Kohärenz gehört zur TEXTBASIS, NICHT zum Situationsmodell!' },
+      { name: 'Lautlesetandem Zusammensetzung', def: 'Platz 1 mit Platz 11 (bei 20 SuS) – Rangliste zusammenklappen, gleicher Abstand.' },
+      { name: 'Inhaltserfassung vs. Inhaltserweiterung', def: 'Inhaltserfassung: WÄHREND des Lesens. Inhaltserweiterung: NACH dem Lesen.' },
+    ]
+  },
+  {
+    title: '✍️ Schreiben – Schlüsselbegriffe & MC-Fallen',
+    terms: [
+      { name: 'Verschriften vs. Vertexten', def: 'Verschriften (hierarchieniedrig): Handschrift, Tastatur, RS. Vertexten (hierarchiehoch): Planen, Formulieren, Überarbeiten.' },
+      { name: 'Knowledge Structuring = MISCHFORM', def: 'Mischform zwischen Knowledge Telling und Knowledge Transforming – keine eigenständige Phase 3!' },
+      { name: 'Schreibprozesse – NICHT linear', def: 'Planen, Formulieren, Überarbeiten fliessen ineinander, kein starrer Ablauf.' },
+      { name: 'Bildergeschichten → NICHT empfohlen', def: 'Fördert nur Beschreiben, keine echte Erzählkompetenz (Inhalt vorgegeben).' },
+      { name: 'Grösster Schreibeffekt: Strategien (d=1.00)', def: 'Schreibstrategien vermitteln hat den grössten Effekt. Reiner Grammatikunterricht: d=0.05 (nicht signifikant).' },
+      { name: 'Überarbeiten: IMMER inhaltlich zuerst', def: 'Zuerst inhaltliche Ebene, DANN formale Ebene (Rechtschreibung etc.).' },
+      { name: 'Peer-Feedback: gleichwertig bis überlegen', def: 'Peer-Feedback ist LP-Feedback gleichwertig bis überlegen (d=0.85). Muss schriftlich festgehalten werden.' },
+      { name: 'Modellieren ≠ lautes Denken', def: 'Modellieren ist geplant, didaktisiert, auf Lernende bezogen. Lautes Denken ist spontan.' },
+      { name: 'EPA und PIRSCH+', def: 'Planungsstrategien ab 4.–6. Klasse. EPA: Erzählsituation-Problem-Auflösung. PIRSCH+: Planen-Ideen-Reihenfolge-SCHreiben-Prüfen.' },
+    ]
+  },
+  {
+    title: '🔤 Schriftspracherwerb – Schlüsselbegriffe',
+    terms: [
+      { name: 'Phonem vs. Allophon', def: 'Phonem: bedeutungsunterscheidend (Minimalpaar). Allophon: Variante ohne Bedeutungsunterschied.' },
+      { name: 'Minimalpaar', def: 'Nur EIN Lautunterschied: Tisch/Fisch = Minimalpaar. Kerze/Harze = KEIN Minimalpaar.' },
+      { name: 'Basisgraphem /iː/ = <ie>!', def: 'Das Basisgraphem für /iː/ ist <ie>, NICHT <i>! (Häufige Falle bei Anlauttabellen)' },
+      { name: 'PGK – 3 Grundprobleme', def: '① Gleiches Zeichen, verschiedene Laute. ② Gleicher Laut, verschiedene Zeichen. ③ Ungleiches Zahlenverhältnis (z.B. <sch> = 3 Buchstaben / 1 Laut).' },
+      { name: 'Phonolog. Bewusstheit: früh fördern!', def: 'KG: d=1.25 (sehr gross). Andere Stufen: d=0.48. Wirkung nimmt mit Alter ab!' },
+      { name: 'Frith: Lesen und Schreiben NICHT gleichzeitig', def: 'Abwechselnd übernimmt eine Aktivität die Vorreiterrolle. Kein gleichzeitiger Erwerb.' },
+    ]
+  },
+  {
+    title: '🖊️ Handschrift – Schlüsselbegriffe & MC-Fallen',
+    terms: [
+      { name: 'Basisschrift seit 31.10.2014', def: 'EDK-Empfehlung, alle Deutschschweizer Kantone. 2011 zuerst in Luzern.' },
+      { name: 'Verbindbar vs. nicht verbindbar', def: 'Verbindbar (auf Grundlinie): a,d,h,i,l,m,n,u,ä,ü und c,e (t,k). KEIN Dreh-Deckstrich: a,c,d,g,o,q,s.' },
+      { name: 'Automatisierung > Genauigkeit', def: 'Automatisierung ist wichtiger als Perfektion! Zu viel Genauigkeitsforderung schadet.' },
+      { name: 'Handschrift ≠ Tastaturschreiben', def: 'Separate motorische Fertigkeiten! Keine automatische Übertragung.' },
+      { name: '3 Grundsätze Handschriftvermittlung', def: '1. Kurz (max. 10 Min.) + mehrmals wöchentlich. 2. Explizit. 3. Mit Textproduktion kombinieren.' },
+      { name: '4 Beurteilungskriterien Schriftprobe', def: '1. Buchstaben lesbar. 2. Auf Grundlinie. 3. Grösse stimmt. 4. Wortabstände (~1 Fingerbreite).' },
+    ]
+  },
+  {
+    title: '🔍 Sprachreflexion – Schlüsselbegriffe & MC-Fallen',
+    terms: [
+      { name: 'Morphem ≠ Silbe', def: 'Morpheme: bedeutungstragend (stein+e = 2 Morpheme). Silben: Rhythmuseinheiten (stei-ne = 2 Silben).' },
+      { name: 'Vorfeld: nur EIN Satzglied', def: 'Im deutschen Verbzweitsatz immer nur EIN Satzglied im Vorfeld → finites Verb an 2. Stelle.' },
+      { name: 'Verbklammer = Deutsches Merkmal', def: 'Verbteile auf zwei Positionen verteilt (LVK + RVK). Im Englischen stehen Verbteile nebeneinander.' },
+      { name: 'Proben: 5 Verfahren', def: 'Verschiebeprobe, Ersatzprobe, Weglassprobe, Erweiterungsprobe, Flexionsprobe.' },
+      { name: 'Knowledge Structuring = Mischform', def: 'Zwischen Knowledge Telling und Knowledge Transforming – keine eigene Phase 3!' },
+    ]
+  }
+];
+
+// ===================== STATE =====================
+let currentTopic = 'Lesen';
+let allCards = [];
+let cardQueue = [];
+let cardIndex = 0;
+let knownCount = 0;
+let unknownCount = 0;
+let isFlipped = false;
+
+let mcTopic = 'Lesen';
+let mcQueue = [];
+let mcIndex = 0;
+let mcCorrectCount = 0;
+let mcWrongCount = 0;
+let mcAnswered = false;
+let mcSelectedOptions = new Set();
+
+let lineType = 'dreigassen';
+let writingMode = 'free';
+let writingWordIndex = 0;
+let writingSentenceIndex = 0;
+
+// Canvas
+let canvas, ctx, painting = false, paths = [];
+
+// ===================== INIT =====================
+window.onload = () => {
+  buildTopicSelectors();
+  loadCards('Lesen');
+  loadMC('Lesen');
+  buildGlossary();
+  initCanvas();
+  buildLetterGrid();
+  nextWritingWord();
+  nextWritingSentence();
+};
+
+// ===================== NAV =====================
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('view-' + id).classList.add('active');
+  const btns = document.querySelectorAll('nav button');
+  const names = ['home','cards','mc','writing','glossary'];
+  const i = names.indexOf(id);
+  if (i >= 0) btns[i + 1].classList.add('active');
+}
+
+// ===================== TOPICS =====================
+function buildTopicSelectors() {
+  const topics = Object.keys(TOPICS);
+  const cs = document.getElementById('cardTopicSelector');
+  const ms = document.getElementById('mcTopicSelector');
+  topics.forEach((t, i) => {
+    const cb = document.createElement('button');
+    cb.className = 'topic-btn' + (i === 0 ? ' active' : '');
+    cb.textContent = TOPICS[t].icon + ' ' + t;
+    cb.onclick = () => { selectCardTopic(t, cb); };
+    cs.appendChild(cb);
+
+    const mb = document.createElement('button');
+    mb.className = 'topic-btn' + (i === 0 ? ' active' : '');
+    mb.textContent = TOPICS[t].icon + ' ' + t;
+    mb.onclick = () => { selectMCTopic(t, mb); };
+    ms.appendChild(mb);
+  });
+}
+
+function selectCardTopic(t, btn) {
+  document.querySelectorAll('#cardTopicSelector .topic-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  loadCards(t);
+}
+
+function selectMCTopic(t, btn) {
+  document.querySelectorAll('#mcTopicSelector .topic-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  loadMC(t);
+}
+
+// ===================== CARDS =====================
+function loadCards(topic) {
+  currentTopic = topic;
+  allCards = [...TOPICS[topic].cards];
+  shuffle(allCards);
+  cardQueue = allCards.map((c, i) => ({ ...c, id: i, status: 'open' }));
+  cardIndex = 0;
+  knownCount = 0;
+  unknownCount = 0;
+  isFlipped = false;
+  updateCard();
+}
+
+function updateCard() {
+  const openCards = cardQueue.filter(c => c.status !== 'known');
+  const remaining = openCards.length;
+  const total = cardQueue.length;
+  document.getElementById('statKnown').textContent = knownCount;
+  document.getElementById('statUnknown').textContent = unknownCount;
+  document.getElementById('statRemaining').textContent = remaining;
+  document.getElementById('cardProgress').style.width = ((total - remaining) / total * 100) + '%';
+  document.getElementById('cardCounter').textContent = `Karte ${cardIndex + 1} von ${openCards.length}`;
+
+  const card = document.getElementById('flashcard');
+  card.classList.remove('flipped');
+  isFlipped = false;
+
+  if (openCards.length === 0) {
+    document.getElementById('cardFront').textContent = '🎉 Alle Karten gewusst!';
+    document.getElementById('cardBack').textContent = 'Setze zurück um nochmal zu üben.';
+    return;
+  }
+
+  const idx = cardIndex % openCards.length;
+  const c = openCards[idx];
+  document.getElementById('cardFront').innerHTML = c.q;
+  document.getElementById('cardBack').innerHTML = c.a.replace(/\n/g, '<br>');
+}
+
+function flipCard() {
+  const card = document.getElementById('flashcard');
+  isFlipped = !isFlipped;
+  card.classList.toggle('flipped', isFlipped);
+}
+
+function nextCard() {
+  const openCards = cardQueue.filter(c => c.status !== 'known');
+  if (openCards.length === 0) return;
+  cardIndex = (cardIndex + 1) % openCards.length;
+  updateCard();
+}
+
+function prevCard() {
+  const openCards = cardQueue.filter(c => c.status !== 'known');
+  if (openCards.length === 0) return;
+  cardIndex = (cardIndex - 1 + openCards.length) % openCards.length;
+  updateCard();
+}
+
+function rateCard(known) {
+  const openCards = cardQueue.filter(c => c.status !== 'known');
+  if (openCards.length === 0) return;
+  const idx = cardIndex % openCards.length;
+  const c = openCards[idx];
+  if (known) {
+    c.status = 'known';
+    knownCount++;
+    const newOpen = cardQueue.filter(cc => cc.status !== 'known');
+    cardIndex = Math.min(cardIndex, Math.max(0, newOpen.length - 1));
+  } else {
+    c.status = 'unknown';
+    unknownCount++;
+    cardIndex = (cardIndex + 1) % openCards.filter(cc => cc.status !== 'known').length || 0;
+  }
+  updateCard();
+}
+
+function resetCards() {
+  cardQueue.forEach(c => c.status = 'open');
+  shuffle(cardQueue);
+  cardIndex = 0;
+  knownCount = 0;
+  unknownCount = 0;
+  updateCard();
+}
+
+function showOnlyUnknown() {
+  const unknownCards = cardQueue.filter(c => c.status === 'unknown');
+  if (unknownCards.length === 0) { alert('Keine "Nochmal"-Karten vorhanden!'); return; }
+  cardQueue.forEach(c => { if (c.status === 'unknown') c.status = 'open'; });
+  cardIndex = 0;
+  updateCard();
+}
+
+// ===================== MC =====================
+function loadMC(topic) {
+  mcTopic = topic;
+  mcQueue = shuffle([...(MC_QUESTIONS[topic] || [])]);
+  mcIndex = 0;
+  mcCorrectCount = 0;
+  mcWrongCount = 0;
+  mcAnswered = false;
+  mcSelectedOptions = new Set();
+  updateMC();
+}
+
+function updateMC() {
+  const total = mcQueue.length;
+  document.getElementById('mcCorrect').textContent = mcCorrectCount;
+  document.getElementById('mcWrong').textContent = mcWrongCount;
+  document.getElementById('mcTotal').textContent = total;
+  document.getElementById('mcProgress').style.width = (mcIndex / total * 100) + '%';
+  document.getElementById('mcCounter').textContent = `Frage ${mcIndex + 1} von ${total}`;
+
+  const fb = document.getElementById('mcFeedback');
+  fb.className = 'mc-feedback';
+  document.getElementById('mcCheckBtn').style.display = 'inline-block';
+  document.getElementById('mcNextBtn').style.display = 'none';
+  mcAnswered = false;
+  mcSelectedOptions = new Set();
+
+  if (mcIndex >= mcQueue.length) {
+    document.getElementById('mcQuestionText').textContent = '🎉 Alle Fragen beendet!';
+    document.getElementById('mcOptions').innerHTML = `
+      <div class="result-grid">
+        <div class="result-box ok"><div class="n">${mcCorrectCount}</div><p>Richtig</p></div>
+        <div class="result-box fail"><div class="n">${mcWrongCount}</div><p>Falsch</p></div>
+        <div class="result-box total"><div class="n">${mcQueue.length}</div><p>Total</p></div>
+      </div>`;
+    return;
+  }
+
+  const q = mcQueue[mcIndex];
+  document.getElementById('mcQuestionText').textContent = q.q;
+  const opts = document.getElementById('mcOptions');
+  opts.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'mc-option';
+    div.id = 'opt-' + i;
+    div.innerHTML = `<div class="option-letter">${String.fromCharCode(65+i)}</div><div class="option-text">${opt}</div>`;
+    div.onclick = () => toggleOption(i, div);
+    opts.appendChild(div);
+  });
+}
+
+function toggleOption(i, div) {
+  if (mcAnswered) return;
+  div.classList.toggle('selected');
+  if (mcSelectedOptions.has(i)) mcSelectedOptions.delete(i);
+  else mcSelectedOptions.add(i);
+}
+
+function checkMC() {
+  if (mcAnswered || mcIndex >= mcQueue.length) return;
+  mcAnswered = true;
+  const q = mcQueue[mcIndex];
+  const correctSet = new Set(q.correct);
+  const selectedSet = mcSelectedOptions;
+
+  let allRight = true;
+  q.opts.forEach((_, i) => {
+    const div = document.getElementById('opt-' + i);
+    div.classList.add('locked');
+    if (correctSet.has(i) && selectedSet.has(i)) {
+      div.classList.remove('selected');
+      div.classList.add('correct');
+    } else if (!correctSet.has(i) && selectedSet.has(i)) {
+      div.classList.remove('selected');
+      div.classList.add('wrong');
+      allRight = false;
+    } else if (correctSet.has(i) && !selectedSet.has(i)) {
+      div.classList.add('missed');
+      allRight = false;
+    }
+  });
+
+  const fb = document.getElementById('mcFeedback');
+  if (allRight) {
+    mcCorrectCount++;
+    fb.className = 'mc-feedback ok show';
+    document.getElementById('mcFeedbackTitle').textContent = '✅ Richtig!';
+  } else {
+    mcWrongCount++;
+    fb.className = 'mc-feedback fail show';
+    document.getElementById('mcFeedbackTitle').textContent = '❌ Nicht ganz richtig';
+  }
+  document.getElementById('mcFeedbackText').textContent = '💡 ' + q.expl;
+  document.getElementById('mcCheckBtn').style.display = 'none';
+  document.getElementById('mcNextBtn').style.display = 'inline-block';
+  document.getElementById('mcCorrect').textContent = mcCorrectCount;
+  document.getElementById('mcWrong').textContent = mcWrongCount;
+}
+
+function nextMC() {
+  mcIndex++;
+  updateMC();
+}
+
+function resetMC() {
+  loadMC(mcTopic);
+}
+
+// ===================== GLOSSARY =====================
+function buildGlossary() {
+  const container = document.getElementById('glossaryContent');
+  GLOSSARY.forEach((section, i) => {
+    const div = document.createElement('div');
+    div.className = 'topic-section';
+    div.innerHTML = `
+      <div class="topic-header" onclick="toggleSection(${i})">
+        <h3>${section.title}</h3>
+        <span>▼</span>
+      </div>
+      <div class="topic-body" id="glossary-body-${i}">
+        ${section.terms.map(t => `<div class="key-term"><div class="term-name">${t.name}</div><div class="term-def">${t.def}</div></div>`).join('')}
+      </div>`;
+    container.appendChild(div);
+  });
+}
+
+function toggleSection(i) {
+  const body = document.getElementById('glossary-body-' + i);
+  const header = body.previousElementSibling;
+  body.classList.toggle('open');
+  header.classList.toggle('open');
+}
+
+// ===================== WRITING =====================
+function initCanvas() {
+  canvas = document.getElementById('writingCanvas');
+  const wrapper = canvas.parentElement;
+  canvas.width = wrapper.clientWidth || 640;
+  ctx = canvas.getContext('2d');
+  drawLines();
+
+  canvas.addEventListener('mousedown', startPainting);
+  canvas.addEventListener('mousemove', draw);
+  canvas.addEventListener('mouseup', stopPainting);
+  canvas.addEventListener('mouseleave', stopPainting);
+  canvas.addEventListener('touchstart', e => { e.preventDefault(); startPainting(e.touches[0]); }, { passive: false });
+  canvas.addEventListener('touchmove', e => { e.preventDefault(); draw(e.touches[0]); }, { passive: false });
+  canvas.addEventListener('touchend', stopPainting);
+}
+
+function drawLines() {
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, w, h);
+  redrawPaths();
+
+  if (lineType === 'none') return;
+  ctx.strokeStyle = '#c8d0e0';
+  ctx.lineWidth = 0.8;
+
+  if (lineType === 'dreigassen') {
+    const lineH = 18;
+    for (let y = 30; y < h; y += lineH * 3) {
+      [y, y + lineH, y + 2 * lineH].forEach((ly, li) => {
+        ctx.beginPath();
+        ctx.strokeStyle = li === 0 || li === 2 ? '#b0bcd4' : '#d8e0ee';
+        ctx.lineWidth = li === 0 || li === 2 ? 0.9 : 0.6;
+        ctx.moveTo(0, ly);
+        ctx.lineTo(w, ly);
+        ctx.stroke();
+      });
+    }
+  } else if (lineType === 'zweigassen') {
+    for (let y = 30; y < h; y += 36) {
+      ctx.beginPath(); ctx.strokeStyle = '#b0bcd4'; ctx.lineWidth = 0.9;
+      ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      ctx.beginPath(); ctx.strokeStyle = '#d8e0ee'; ctx.lineWidth = 0.6;
+      ctx.moveTo(0, y + 18); ctx.lineTo(w, y + 18); ctx.stroke();
+    }
+  } else if (lineType === 'eingassen') {
+    for (let y = 30; y < h; y += 30) {
+      ctx.beginPath(); ctx.strokeStyle = '#b0bcd4'; ctx.lineWidth = 0.9;
+      ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+  }
+}
+
+function redrawPaths() {
+  paths.forEach(path => {
+    if (path.length < 2) return;
+    ctx.beginPath();
+    ctx.strokeStyle = path[0].color;
+    ctx.lineWidth = path[0].size;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.moveTo(path[0].x, path[0].y);
+    path.forEach(pt => ctx.lineTo(pt.x, pt.y));
+    ctx.stroke();
+  });
+}
+
+function getPos(e) {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  return { x: (e.clientX - rect.left) * scaleX, y: (e.clientY - rect.top) * scaleY };
+}
+
+function startPainting(e) {
+  painting = true;
+  const pos = getPos(e);
+  paths.push([{ ...pos, color: document.getElementById('penColor').value, size: document.getElementById('penSize').value }]);
+}
+
+function draw(e) {
+  if (!painting) return;
+  const pos = getPos(e);
+  const cur = paths[paths.length - 1];
+  cur.push({ ...pos, color: cur[0].color, size: cur[0].size });
+  drawLines();
+}
+
+function stopPainting() { painting = false; }
+
+function clearCanvas() { paths = []; drawLines(); }
+function undoCanvas() { paths.pop(); drawLines(); }
+
+function setLineType(type) {
+  lineType = type;
+  document.querySelectorAll('.linien-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  drawLines();
+}
+
+function setWritingMode(mode) {
+  writingMode = mode;
+  document.querySelectorAll('#view-writing .filter-row .topic-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('letterPickerBox').style.display = mode === 'letters' ? 'block' : 'none';
+  document.getElementById('wordPracticeBox').style.display = mode === 'words' ? 'block' : 'none';
+  document.getElementById('sentencePracticeBox').style.display = mode === 'sentences' ? 'block' : 'none';
+  const prompts = { free: 'Freies Schreiben – schreibe alles was du möchtest:', letters: 'Buchstabenübung – klicke auf einen Buchstaben:', words: 'Wortübung – schreibe das angezeigte Wort nach:', sentences: 'Satzübung – schreibe den angezeigten Satz nach:' };
+  document.getElementById('writingPrompt').textContent = prompts[mode];
+}
+
+function buildLetterGrid() {
+  const grid = document.getElementById('letterGrid');
+  BASISSCHRIFT_LETTERS.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'letter-tile';
+    div.innerHTML = `${item.letter}<div class="rule">${item.rule}</div>`;
+    div.onclick = () => {
+      document.getElementById('writingPrompt').textContent = `Buchstabe "${item.letter}" üben – ${item.rule}`;
+    };
+    grid.appendChild(div);
+  });
+}
+
+function nextWritingWord() {
+  writingWordIndex = (writingWordIndex + 1) % WRITING_WORDS.length;
+  document.getElementById('wordToWrite').textContent = WRITING_WORDS[writingWordIndex];
+}
+
+function nextWritingSentence() {
+  writingSentenceIndex = (writingSentenceIndex + 1) % WRITING_SENTENCES.length;
+  document.getElementById('sentenceToWrite').textContent = WRITING_SENTENCES[writingSentenceIndex];
+}
+
+function toggleCrit(checkbox) {
+  const label = checkbox.closest('label');
+  if (checkbox.checked) label.classList.add('checked');
+  else label.classList.remove('checked');
+}
+
+// ===================== UTILS =====================
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+</script>
+</body>
+</html>
